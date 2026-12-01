@@ -95,6 +95,24 @@ Installing the complete package and running the source directly have different d
 conda install -n CausalBridge -c conda-forge r-ggplot2 r-dplyr r-tidyr r-ggrepel r-patchwork r-igraph r-jsonlite
 ```
 
+### Tested environments and installation time
+
+CausalBridge supports Python **3.10–3.11**. The manuscript analyses ran on x86_64 Linux with Python 3.10.20 and R 4.5.3 (CytoTRACE 0.3.1). The synthetic demo below was verified on macOS (Apple M4) with Python 3.10.19 and 3.11.18. The setup above uses Python 3.11 by default. On x86_64 Linux, budget approximately 5–15 minutes for a fresh install of the Python dependencies and core R/CytoTRACE setup, depending on download speed and conda's dependency resolution. On Apple Silicon, the conda-forge `r-hiclimr` build is unavailable (see the [package builds](https://anaconda.org/conda-forge/r-hiclimr/files)).
+
+### One-minute synthetic demo
+
+With the Python dependencies installed, run this from the repository root. The test supplies 96 synthetic cells, fixed pseudotime, and candidate edges, so it runs with Python alone. It fits both regulatory layers, simulates a TF knockdown with Gaussian binning, checks checkpoint reuse, and verifies exports.
+
+```bash
+python -m pip install pytest
+python -m pytest -q \
+  'tests/test_saturating_pipeline.py::test_real_subset_runner_warm_checkpoint_and_exports[gene-gaussian]'
+```
+
+Expect `1 passed` and files such as `perturbation_results.csv`, `saturating_response_weights.csv`, and `saturating_contexts.json` in pytest's temporary test directory. The projection may emit numerical warnings. With dependencies installed, allow up to one minute for the test command. Repeat runs took about 6–8 seconds on the Apple M4.
+
+### Run on your own data
+
 Prepare raw-count RNA / ATAC AnnData and a GTF / FASTA. Cell barcodes must match uniquely; ATAC `.var` must provide `chr`, `start`, and `end`. In GTF mode, RNA must provide the configured stable-ID column. Copy the configuration and replace machine-specific paths, the target file, and output directories; do not retain the repository's personal absolute paths. The target file contains one gene token per line. Explicit stable IDs are recommended in GTF mode; unique symbols and resolved numbered aliases are also accepted.
 
 ```bash
